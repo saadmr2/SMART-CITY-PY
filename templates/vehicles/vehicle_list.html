@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Vehicles – SmartCity{% endblock %}
+{% block breadcrumb %}Vehicles{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0"><i class="bi bi-car-front me-2 text-primary"></i>Vehicles</h4>
+  {% if user.is_staff %}<a href="{% url 'vehicles:vehicle_create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Register Vehicle</a>{% endif %}
+</div>
+<div class="card mb-3"><div class="card-body py-2">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-4"><input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search plate, owner, brand, destination…"></div>
+    <div class="col-md-3"><select name="type" class="form-select form-select-sm"><option value="">All types</option>{% for val, label in type_choices %}<option value="{{ val }}" {% if vtype == val %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="col-md-3"><select name="status" class="form-select form-select-sm"><option value="">All statuses</option>{% for val, label in status_choices %}<option value="{{ val }}" {% if status == val %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="col-md-1"><button type="submit" class="btn btn-sm btn-primary w-100">Go</button></div>
+    <div class="col-md-1"><a href="{% url 'vehicles:vehicle_list' %}" class="btn btn-sm btn-outline-secondary w-100">Reset</a></div>
+  </form>
+</div></div>
+<div class="card"><div class="card-body p-0">
+<table class="table table-hover mb-0">
+<thead><tr><th>Plate</th><th>Type</th><th>Route</th><th>Destination</th><th>Speed</th><th>Status</th>{% if user.is_staff %}<th></th>{% endif %}</tr></thead>
+<tbody>
+{% for v in vehicles %}
+<tr>
+<td><a href="{% url 'vehicles:vehicle_detail' v.pk %}"><strong>{{ v.plate_number }}</strong></a></td>
+<td><span class="badge bg-secondary">{{ v.get_vehicle_type_display }}</span></td>
+<td>{{ v.current_route.name|default:'—' }}</td>
+<td>{{ v.destination|default:'—' }}</td>
+<td>{{ v.average_speed_kmh }} km/h</td>
+<td><span class="badge {% if v.is_active %}bg-success{% else %}bg-danger{% endif %}">{{ v.get_operational_status_display }}</span></td>
+{% if user.is_staff %}<td class="text-end"><a href="{% url 'vehicles:vehicle_edit' v.pk %}" class="btn btn-sm btn-outline-secondary me-1"><i class="bi bi-pencil"></i></a><a href="{% url 'vehicles:vehicle_delete' v.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a></td>{% endif %}
+</tr>
+{% empty %}<tr><td colspan="{% if user.is_staff %}7{% else %}6{% endif %}" class="text-muted text-center py-4">No vehicles found.</td></tr>{% endfor %}
+</tbody>
+</table>
+</div></div>
+{% endblock %}

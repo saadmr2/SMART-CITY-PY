@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}{{ vehicle.plate_number }} – SmartCity{% endblock %}
+{% block breadcrumb %}Vehicles › <a href="{% url 'vehicles:vehicle_list' %}">All Vehicles</a> › {{ vehicle.plate_number }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">{{ vehicle.plate_number }}</h4>
+  {% if user.is_staff %}<div><a href="{% url 'vehicles:vehicle_edit' vehicle.pk %}" class="btn btn-sm btn-outline-secondary me-2"><i class="bi bi-pencil me-1"></i>Edit</a><a href="{% url 'vehicles:vehicle_delete' vehicle.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i>Delete</a></div>{% endif %}
+</div>
+<div class="row g-3">
+  <div class="col-md-6"><div class="card"><div class="card-header">Vehicle Info</div><div class="card-body"><dl class="row mb-0">
+    <dt class="col-5 text-muted">Plate</dt><dd class="col-7">{{ vehicle.plate_number }}</dd>
+    <dt class="col-5 text-muted">Type</dt><dd class="col-7">{{ vehicle.get_vehicle_type_display }}</dd>
+    <dt class="col-5 text-muted">Owner</dt><dd class="col-7">{{ vehicle.owner_name }}</dd>
+    <dt class="col-5 text-muted">Brand</dt><dd class="col-7">{{ vehicle.brand }}</dd>
+    <dt class="col-5 text-muted">Model</dt><dd class="col-7">{{ vehicle.model }}</dd>
+    <dt class="col-5 text-muted">Year</dt><dd class="col-7">{{ vehicle.year }}</dd>
+    <dt class="col-5 text-muted">Route</dt><dd class="col-7">{{ vehicle.current_route.name|default:'—' }}</dd>
+    <dt class="col-5 text-muted">Start point</dt><dd class="col-7">{{ vehicle.start_point|default:'—' }}</dd>
+    <dt class="col-5 text-muted">Destination</dt><dd class="col-7">{{ vehicle.destination|default:'—' }}</dd>
+    <dt class="col-5 text-muted">Avg speed</dt><dd class="col-7">{{ vehicle.average_speed_kmh }} km/h</dd>
+    <dt class="col-5 text-muted">Operation</dt><dd class="col-7">{{ vehicle.get_operational_status_display }}</dd>
+    <dt class="col-5 text-muted">Battery</dt><dd class="col-7">{% if vehicle.battery_level or vehicle.battery_level == 0 %}{{ vehicle.battery_level }}%{% else %}—{% endif %}</dd>
+    <dt class="col-5 text-muted">Status</dt><dd class="col-7">{% if vehicle.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-danger">Inactive</span>{% endif %}</dd>
+  </dl></div></div></div>
+  {% if vehicle.vehicle_type == 'priority' %}<div class="col-md-6"><div class="card"><div class="card-header">Priority Mission</div><div class="card-body">{% if vehicle.priority_info %}<dl class="row mb-0">
+    <dt class="col-5 text-muted">Type</dt><dd class="col-7">{{ vehicle.priority_info.get_priority_type_display }}</dd>
+    <dt class="col-5 text-muted">Department</dt><dd class="col-7">{{ vehicle.priority_info.department }}</dd>
+    <dt class="col-5 text-muted">Badge #</dt><dd class="col-7">{{ vehicle.priority_info.badge_number }}</dd>
+    <dt class="col-5 text-muted">Mission</dt><dd class="col-7">{{ vehicle.priority_info.mission_title|default:'—' }}</dd>
+    <dt class="col-5 text-muted">Origin</dt><dd class="col-7">{{ vehicle.priority_info.mission_origin|default:'—' }}</dd>
+    <dt class="col-5 text-muted">Destination</dt><dd class="col-7">{{ vehicle.priority_info.mission_destination|default:'—' }}</dd>
+    <dt class="col-5 text-muted">Priority level</dt><dd class="col-7">{{ vehicle.priority_info.get_priority_level_display }}</dd>
+    <dt class="col-5 text-muted">Mission status</dt><dd class="col-7">{{ vehicle.priority_info.get_mission_status_display }}</dd>
+    <dt class="col-5 text-muted">Traffic impact</dt><dd class="col-7">{{ vehicle.priority_info.traffic_impact|default:'—' }}</dd>
+  </dl>{% else %}<p class="text-muted">No priority details registered.</p>{% endif %}</div></div></div>{% endif %}
+</div>
+{% endblock %}

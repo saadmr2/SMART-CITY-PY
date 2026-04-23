@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(/c/smartcity/env/Scripts/python.exe manage.py startapp traffic)",
+      "Bash(/c/smartcity/env/Scripts/python.exe manage.py startapp vehicles)",
+      "Bash(/c/smartcity/env/Scripts/python.exe manage.py startapp signals)",
+      "Bash(/c/smartcity/env/Scripts/python.exe manage.py startapp incidents)",
+      "Bash(/c/smartcity/env/Scripts/python.exe manage.py startapp parking)",
+      "Bash(/c/smartcity/env/Scripts/python.exe *)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://127.0.0.1:8000/accounts/login/)",
+      "Bash(pkill -f \"manage.py runserver\")",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" -L http://127.0.0.1:8000/vehicles/add/)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://127.0.0.1:8000/)"
+    ]
+  }
+}

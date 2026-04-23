@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Delete User – SmartCity{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-center" style="min-height:55vh;">
+  <div class="card text-center p-4" style="max-width:420px; width:100%;">
+    <i class="bi bi-person-x-fill text-danger fs-1 mb-3"></i>
+    <h5>Delete User</h5>
+    <p class="text-muted">Are you sure you want to permanently delete
+      <strong>{{ target.username }}</strong>?<br>
+      This will also delete all data owned by this user.
+    </p>
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger w-100">Yes, Delete User</button>
+    </form>
+    <a href="{% url 'accounts:user_list' %}" class="btn btn-secondary w-100 mt-2">Cancel</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Parking Record – SmartCity{% endblock %}
+{% block breadcrumb %}Parking › <a href="{% url 'parking:record_list' %}">Records</a> › #{{ record.pk }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">Parking Record #{{ record.pk }}</h4>
+  {% if user.is_staff %}
+  <div>
+    <a href="{% url 'parking:record_edit' record.pk %}" class="btn btn-sm btn-outline-secondary me-2"><i class="bi bi-pencil me-1"></i>Edit</a>
+    <a href="{% url 'parking:record_delete' record.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i>Delete</a>
+  </div>
+  {% endif %}
+</div>
+<div class="card" style="max-width:480px;">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-5 text-muted">Vehicle</dt>
+      <dd class="col-7"><a href="{% url 'vehicles:vehicle_detail' record.vehicle.pk %}">{{ record.vehicle.plate_number }}</a></dd>
+      <dt class="col-5 text-muted">Parking Lot</dt>
+      <dd class="col-7"><a href="{% url 'parking:lot_detail' record.parking_lot.pk %}">{{ record.parking_lot.name }}</a></dd>
+      <dt class="col-5 text-muted">Entry</dt><dd class="col-7">{{ record.entry_time|date:"Y-m-d H:i" }}</dd>
+      <dt class="col-5 text-muted">Exit</dt><dd class="col-7">{{ record.exit_time|date:"Y-m-d H:i"|default:"Still parked" }}</dd>
+      <dt class="col-5 text-muted">Fee Paid</dt><dd class="col-7">{{ record.fee_paid|default:"—" }}</dd>
+    </dl>
+  </div>
+</div>
+{% endblock %}

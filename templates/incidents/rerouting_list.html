@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Reroutings – SmartCity{% endblock %}
+{% block breadcrumb %}Incidents › Reroutings{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0"><i class="bi bi-shuffle me-2 text-primary"></i>Reroutings</h4>
+  {% if user.is_staff %}
+  <a href="{% url 'incidents:rerouting_create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Create Rerouting</a>
+  {% endif %}
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Incident</th><th>Original Route</th><th>Alternative</th><th>Active</th><th>Created</th>
+          {% if user.is_staff %}<th></th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+      {% for r in reroutings %}
+      <tr>
+        <td><a href="{% url 'incidents:incident_detail' r.incident.pk %}">{{ r.incident.title|truncatechars:35 }}</a></td>
+        <td>{{ r.original_route.name }}</td>
+        <td>{{ r.alternative_route.name }}</td>
+        <td>{% if r.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}</td>
+        <td class="text-muted small">{{ r.created_at|date:"Y-m-d" }}</td>
+        {% if user.is_staff %}
+        <td class="text-end">
+          <a href="{% url 'incidents:rerouting_edit' r.pk %}" class="btn btn-sm btn-outline-secondary me-1"><i class="bi bi-pencil"></i></a>
+          <a href="{% url 'incidents:rerouting_delete' r.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+        </td>
+        {% endif %}
+      </tr>
+      {% empty %}<tr><td colspan="{% if user.is_staff %}6{% else %}5{% endif %}" class="text-muted text-center py-4">No reroutings.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

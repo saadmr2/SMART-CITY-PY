@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} – SmartCity{% endblock %}
+{% block breadcrumb %}Vehicles › <a href="{% url 'vehicles:priority_list' %}">Priority</a> › {{ title }}{% endblock %}
+{% block content %}
+<h4 class="fw-bold mb-4">{{ title }}</h4>
+<div class="alert alert-info small">
+  <i class="bi bi-info-circle me-1"></i> Only vehicles of type <strong>Priority Vehicle</strong> appear in the dropdown below.
+</div>
+<div class="card" style="max-width:600px;">
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+      <div class="mb-3">
+        <label class="form-label small text-muted">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+        {{ field }}
+        {% if field.errors %}{% for e in field.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}{% endif %}
+      </div>
+      {% endfor %}
+      <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a href="{% url 'vehicles:priority_list' %}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

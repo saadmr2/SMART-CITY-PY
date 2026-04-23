@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Delete {{ type }} – SmartCity{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-center" style="min-height:55vh;">
+  <div class="card text-center p-4" style="max-width:420px; width:100%;">
+    <i class="bi bi-exclamation-triangle-fill text-danger fs-1 mb-3"></i>
+    <h5>Delete {{ type }}</h5>
+    <p class="text-muted">Are you sure you want to delete <strong>{{ object }}</strong>?</p>
+    <form method="post">{% csrf_token %}
+      <button type="submit" class="btn btn-danger w-100">Yes, Delete</button>
+    </form>
+    <a href="javascript:history.back()" class="btn btn-secondary w-100 mt-2">Cancel</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Traffic Light – SmartCity{% endblock %}
+{% block breadcrumb %}Signals › <a href="{% url 'signals:light_list' %}">Traffic Lights</a> › {{ light.intersection.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4"><h4 class="fw-bold mb-0">Traffic Light @ {{ light.intersection.name }}</h4>{% if user.is_staff %}<div><a href="{% url 'signals:light_edit' light.pk %}" class="btn btn-sm btn-outline-secondary me-2"><i class="bi bi-pencil me-1"></i>Edit</a><a href="{% url 'signals:light_delete' light.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i>Delete</a></div>{% endif %}</div>
+<div class="row g-3">
+<div class="col-md-5"><div class="card"><div class="card-header">Configuration</div><div class="card-body"><dl class="row mb-0">
+<dt class="col-5 text-muted">Intersection</dt><dd class="col-7">{{ light.intersection.name }}</dd>
+<dt class="col-5 text-muted">Lane</dt><dd class="col-7">{{ light.lane.number|default:'All' }}</dd>
+<dt class="col-5 text-muted">Current state</dt><dd class="col-7">{{ light.get_current_state_display }}</dd>
+<dt class="col-5 text-muted">Mode</dt><dd class="col-7">{{ light.get_operation_mode_display }}</dd>
+<dt class="col-5 text-muted">Green</dt><dd class="col-7">{{ light.green_duration_sec }} sec</dd>
+<dt class="col-5 text-muted">Yellow</dt><dd class="col-7">{{ light.yellow_duration_sec }} sec</dd>
+<dt class="col-5 text-muted">Red</dt><dd class="col-7">{{ light.red_duration_sec }} sec</dd>
+<dt class="col-5 text-muted">Cycle</dt><dd class="col-7">{{ light.cycle_duration_sec }} sec</dd>
+<dt class="col-5 text-muted">Status</dt><dd class="col-7">{{ light.get_status_display }}</dd>
+</dl></div></div></div>
+<div class="col-md-7"><div class="card"><div class="card-header">Recent History</div><div class="card-body p-0"><table class="table table-sm mb-0"><thead><tr><th>From</th><th>To</th><th>Changed at</th><th>By</th></tr></thead><tbody>{% for row in history %}<tr><td>{{ row.previous_state }}</td><td>{{ row.new_state }}</td><td>{{ row.changed_at|date:'Y-m-d H:i' }}</td><td>{{ row.changed_by }}</td></tr>{% empty %}<tr><td colspan="4" class="text-center text-muted py-3">No history yet.</td></tr>{% endfor %}</tbody></table></div></div></div>
+</div>
+{% endblock %}

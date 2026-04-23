@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block title %}User Management – SmartCity{% endblock %}
+{% block breadcrumb %}Admin › Users{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0"><i class="bi bi-people me-2 text-primary"></i>User Management</h4>
+  <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">
+    <i class="bi bi-person-plus me-1"></i>Add User
+  </a>
+</div>
+
+<div class="alert alert-info small mb-4">
+  <i class="bi bi-info-circle me-1"></i>
+  <strong>Admin</strong> users can add, edit, and delete all data.
+  <strong>Regular</strong> users have read-only access.
+  Superuser accounts are managed via the Django admin panel only.
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Superuser</th>
+          <th>Joined</th>
+          <th>Last login</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for u in users %}
+      <tr {% if u == request.user %}style="background:rgba(99,179,237,.07);"{% endif %}>
+        <td>
+          <i class="bi bi-person-circle me-1 text-muted"></i>
+          <strong>{{ u.username }}</strong>
+          {% if u == request.user %}
+            <span class="badge bg-secondary ms-1" style="font-size:.65rem;">you</span>
+          {% endif %}
+        </td>
+        <td class="text-muted small">{{ u.email|default:"—" }}</td>
+        <td>
+          {% if u.is_superuser %}
+            <span class="badge" style="background:#6b46c1;">Superuser</span>
+          {% elif u.is_staff %}
+            <span class="badge bg-danger">Admin</span>
+          {% else %}
+            <span class="badge bg-secondary">Regular User</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if u.is_superuser %}
+            <i class="bi bi-check-circle-fill text-warning"></i>
+          {% else %}
+            <i class="bi bi-dash text-muted"></i>
+          {% endif %}
+        </td>
+        <td class="text-muted small">{{ u.date_joined|date:"Y-m-d" }}</td>
+        <td class="text-muted small">{{ u.last_login|date:"Y-m-d H:i"|default:"Never" }}</td>
+        <td class="text-end">
+          {% if not u.is_superuser and u != request.user %}
+            <form method="post" action="{% url 'accounts:user_toggle_role' u.pk %}" class="d-inline">
+              {% csrf_token %}
+              {% if u.is_staff %}
+                <button type="submit" class="btn btn-sm btn-outline-warning me-1"
+                        title="Demote to Regular User"
+                        onclick="return confirm('Demote {{ u.username }} to Regular User?')">
+                  <i class="bi bi-arrow-down-circle me-1"></i>Demote
+                </button>
+              {% else %}
+                <button type="submit" class="btn btn-sm btn-outline-success me-1"
+                        title="Promote to Admin"
+                        onclick="return confirm('Promote {{ u.username }} to Admin?')">
+                  <i class="bi bi-arrow-up-circle me-1"></i>Promote
+                </button>
+              {% endif %}
+            </form>
+            <a href="{% url 'accounts:user_delete' u.pk %}" class="btn btn-sm btn-outline-danger">
+              <i class="bi bi-trash"></i>
+            </a>
+          {% else %}
+            <span class="text-muted small">—</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="text-muted text-center py-4">No users found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row g-3 mt-3">
+  <div class="col-md-4">
+    <div class="card stat-card purple p-3 text-center">
+      <div class="fs-2 fw-bold">{{ users.count }}</div>
+      <div class="text-muted small">Total Users</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card stat-card red p-3 text-center">
+      <div class="fs-2 fw-bold">{{ users|length }}</div>
+      <div class="text-muted small">
+        Admin Users:
+        {% with admin_count=0 %}
+          {% for u in users %}{% if u.is_staff or u.is_superuser %}{{ forloop.counter }}{% endif %}{% endfor %}
+        {% endwith %}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card stat-card blue p-3 text-center">
+      <div class="fs-2 fw-bold">
+        {% with count=0 %}
+          {% for u in users %}{% if not u.is_staff and not u.is_superuser %}{{ forloop.counter }}{% endif %}{% endfor %}
+        {% endwith %}
+      </div>
+      <div class="text-muted small">Regular Users</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Incidents – SmartCity{% endblock %}
+{% block breadcrumb %}Incidents{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0"><i class="bi bi-exclamation-triangle me-2 text-primary"></i>Incidents</h4>
+  {% if user.is_staff %}
+  <a href="{% url 'incidents:incident_create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Report Incident</a>
+  {% endif %}
+</div>
+
+<div class="card mb-3">
+  <div class="card-body py-2">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search title, location…">
+      </div>
+      <div class="col-md-2">
+        <select name="severity" class="form-select form-select-sm">
+          <option value="">All severities</option>
+          {% for val, label in severity_choices %}<option value="{{ val }}" {% if severity == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select name="status" class="form-select form-select-sm">
+          <option value="">All statuses</option>
+          {% for val, label in status_choices %}<option value="{{ val }}" {% if status == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select name="type" class="form-select form-select-sm">
+          <option value="">All types</option>
+          {% for val, label in type_choices %}<option value="{{ val }}" {% if itype == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-1">
+        <button type="submit" class="btn btn-sm btn-primary w-100">Go</button>
+      </div>
+      <div class="col-md-1">
+        <a href="{% url 'incidents:incident_list' %}" class="btn btn-sm btn-outline-secondary w-100">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Title</th><th>Type</th><th>Severity</th><th>Location</th><th>Status</th><th>Reported</th>
+          {% if user.is_staff %}<th></th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+      {% for inc in incidents %}
+      <tr>
+        <td><a href="{% url 'incidents:incident_detail' inc.pk %}">{{ inc.title|truncatechars:45 }}</a></td>
+        <td class="small text-muted">{{ inc.get_incident_type_display }}</td>
+        <td>
+          {% if inc.severity == 'critical' %}<span class="badge badge-severity-critical">Critical</span>
+          {% elif inc.severity == 'high' %}<span class="badge badge-severity-high">High</span>
+          {% elif inc.severity == 'medium' %}<span class="badge badge-severity-medium">Medium</span>
+          {% else %}<span class="badge badge-severity-low">Low</span>{% endif %}
+        </td>
+        <td class="small text-muted">{{ inc.location|truncatechars:30 }}</td>
+        <td>
+          {% if inc.status == 'open' %}<span class="badge bg-warning text-dark">Open</span>
+          {% elif inc.status == 'in_progress' %}<span class="badge bg-primary">In Progress</span>
+          {% elif inc.status == 'resolved' %}<span class="badge bg-success">Resolved</span>
+          {% else %}<span class="badge bg-secondary">Closed</span>{% endif %}
+        </td>
+        <td class="small text-muted">{{ inc.reported_at|date:"Y-m-d H:i" }}</td>
+        {% if user.is_staff %}
+        <td class="text-end">
+          <a href="{% url 'incidents:incident_edit' inc.pk %}" class="btn btn-sm btn-outline-secondary me-1"><i class="bi bi-pencil"></i></a>
+          <a href="{% url 'incidents:incident_delete' inc.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+        </td>
+        {% endif %}
+      </tr>
+      {% empty %}<tr><td colspan="{% if user.is_staff %}7{% else %}6{% endif %}" class="text-muted text-center py-4">No incidents found.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

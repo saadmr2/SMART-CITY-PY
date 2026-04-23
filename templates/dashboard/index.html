@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard – SmartCity{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">Smart City Dashboard</h3>
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card stat-card blue"><div class="card-body"><div class="text-muted small">Vehicles</div><div class="display-6">{{ vehicle_count }}</div><div class="small text-muted">{{ charging_vehicle_count }} charging</div></div></div></div>
+  <div class="col-md-3"><div class="card stat-card green"><div class="card-body"><div class="text-muted small">Incidents</div><div class="display-6">{{ incident_count }}</div><div class="small text-muted">{{ critical_incidents }} critical</div></div></div></div>
+  <div class="col-md-3"><div class="card stat-card orange"><div class="card-body"><div class="text-muted small">Traffic Lights</div><div class="display-6">{{ light_count }}</div><div class="small text-muted">{{ adaptive_lights }} adaptive</div></div></div></div>
+  <div class="col-md-3"><div class="card stat-card purple"><div class="card-body"><div class="text-muted small">Parking Lots</div><div class="display-6">{{ parking_lot_count }}</div><div class="small text-muted">{{ parking_saturated_count }} saturated</div></div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">Vehicle Types</div><div class="card-body">{% for label, count in vehicle_type_counts.items %}<div class="d-flex justify-content-between border-bottom py-2"><span>{{ label }}</span><strong>{{ count }}</strong></div>{% endfor %}</div></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">Recent Incidents</div><div class="card-body p-0"><table class="table table-sm mb-0"><thead><tr><th>Title</th><th>Route</th><th>Status</th></tr></thead><tbody>{% for incident in recent_incidents %}<tr><td><a href="{% url 'incidents:incident_detail' incident.pk %}">{{ incident.title }}</a></td><td>{{ incident.route.name|default:'—' }}</td><td>{{ incident.get_status_display }}</td></tr>{% empty %}<tr><td colspan="3" class="text-center text-muted py-3">No incidents</td></tr>{% endfor %}</tbody></table></div></div></div>
+</div>
+{% endblock %}

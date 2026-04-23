@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Parking Lots – SmartCity{% endblock %}
+{% block breadcrumb %}Parking › Lots{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0"><i class="bi bi-p-square me-2 text-primary"></i>Parking Lots</h4>
+  {% if user.is_staff %}
+  <a href="{% url 'parking:lot_create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Add Lot</a>
+  {% endif %}
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Name</th><th>Location</th><th>Available</th><th>Total</th><th>Occupancy</th><th>EV</th><th>Rate/h</th><th>Status</th>
+          {% if user.is_staff %}<th></th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+      {% for lot in lots %}
+      <tr>
+        <td><a href="{% url 'parking:lot_detail' lot.pk %}">{{ lot.name }}</a></td>
+        <td class="text-muted small">{{ lot.location|truncatechars:30 }}</td>
+        <td class="text-success fw-bold">{{ lot.available_spots }}</td>
+        <td>{{ lot.total_spots }}</td>
+        <td>
+          <div class="progress" style="height:6px; width:80px;">
+            <div class="progress-bar {% if lot.occupancy_percent > 80 %}bg-danger{% elif lot.occupancy_percent > 50 %}bg-warning{% else %}bg-success{% endif %}" style="width:{{ lot.occupancy_percent }}%"></div>
+          </div>
+          <span class="text-muted" style="font-size:.75rem;">{{ lot.occupancy_percent }}%</span>
+        </td>
+        <td>{% if lot.has_ev_charging %}<span class="badge bg-success"><i class="bi bi-lightning-charge"></i> Yes</span>{% else %}<span class="badge bg-secondary">No</span>{% endif %}</td>
+        <td>${{ lot.hourly_rate }}</td>
+        <td>{% if lot.is_active %}<span class="badge bg-success">Open</span>{% else %}<span class="badge bg-danger">Closed</span>{% endif %}</td>
+        {% if user.is_staff %}
+        <td class="text-end">
+          <a href="{% url 'parking:lot_edit' lot.pk %}" class="btn btn-sm btn-outline-secondary me-1"><i class="bi bi-pencil"></i></a>
+          <a href="{% url 'parking:lot_delete' lot.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+        </td>
+        {% endif %}
+      </tr>
+      {% empty %}<tr><td colspan="{% if user.is_staff %}9{% else %}8{% endif %}" class="text-muted text-center py-4">No parking lots registered.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

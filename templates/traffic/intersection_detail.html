@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}{{ intersection.name }} – SmartCity{% endblock %}
+{% block breadcrumb %}Traffic › <a href="{% url 'traffic:intersection_list' %}">Intersections</a> › {{ intersection.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">{{ intersection.name }}</h4>
+  {% if user.is_staff %}
+  <div>
+    <a href="{% url 'traffic:intersection_edit' intersection.pk %}" class="btn btn-sm btn-outline-secondary me-2"><i class="bi bi-pencil me-1"></i>Edit</a>
+    <a href="{% url 'traffic:intersection_delete' intersection.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i>Delete</a>
+  </div>
+  {% endif %}
+</div>
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header">Details</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-5 text-muted">Latitude</dt><dd class="col-6">{{ intersection.latitude }}</dd>
+          <dt class="col-5 text-muted">Longitude</dt><dd class="col-6">{{ intersection.longitude }}</dd>
+          <dt class="col-5 text-muted">Status</dt><dd class="col-6">{% if intersection.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="card mt-3">
+      <div class="card-header">Routes</div>
+      <div class="card-body p-2">
+        {% for r in intersection.routes.all %}
+        <a href="{% url 'traffic:route_detail' r.pk %}" class="badge bg-primary text-decoration-none me-1 mb-1">{{ r.name }}</a>
+        {% empty %}<span class="text-muted small">No routes linked.</span>{% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Lanes</span>
+        {% if user.is_staff %}
+        <a href="{% url 'traffic:lane_create' %}" class="btn btn-sm btn-outline-primary">+ Add Lane</a>
+        {% endif %}
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+          <thead>
+            <tr>
+              <th>#</th><th>Direction</th><th>Speed Limit</th><th>Status</th>
+              {% if user.is_staff %}<th></th>{% endif %}
+            </tr>
+          </thead>
+          <tbody>
+          {% for lane in intersection.lanes.all %}
+          <tr>
+            <td>{{ lane.number }}</td>
+            <td>{{ lane.get_direction_display }}</td>
+            <td>{{ lane.speed_limit_kmh }} km/h</td>
+            <td>{% if lane.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}</td>
+            {% if user.is_staff %}
+            <td class="text-end">
+              <a href="{% url 'traffic:lane_edit' lane.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+            </td>
+            {% endif %}
+          </tr>
+          {% empty %}<tr><td colspan="{% if user.is_staff %}5{% else %}4{% endif %}" class="text-muted text-center py-3">No lanes.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

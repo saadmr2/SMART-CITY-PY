@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}{{ pv.badge_number }} – SmartCity{% endblock %}
+{% block breadcrumb %}Vehicles › <a href="{% url 'vehicles:priority_list' %}">Priority</a> › {{ pv.badge_number }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">{{ pv.get_priority_type_display }} – {{ pv.badge_number }}</h4>
+  {% if user.is_staff %}<div><a href="{% url 'vehicles:priority_edit' pv.pk %}" class="btn btn-sm btn-outline-secondary me-2"><i class="bi bi-pencil me-1"></i>Edit</a><a href="{% url 'vehicles:priority_delete' pv.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i>Delete</a></div>{% endif %}
+</div>
+<div class="card" style="max-width:720px;"><div class="card-body"><dl class="row mb-0">
+  <dt class="col-4 text-muted">Badge #</dt><dd class="col-8">{{ pv.badge_number }}</dd>
+  <dt class="col-4 text-muted">Type</dt><dd class="col-8"><span class="badge bg-danger">{{ pv.get_priority_type_display }}</span></dd>
+  <dt class="col-4 text-muted">Department</dt><dd class="col-8">{{ pv.department }}</dd>
+  <dt class="col-4 text-muted">Contact</dt><dd class="col-8">{{ pv.contact_number|default:'—' }}</dd>
+  <dt class="col-4 text-muted">Mission</dt><dd class="col-8">{{ pv.mission_title|default:'—' }}</dd>
+  <dt class="col-4 text-muted">Mission route</dt><dd class="col-8">{{ pv.mission_origin|default:'—' }} → {{ pv.mission_destination|default:'—' }}</dd>
+  <dt class="col-4 text-muted">Priority level</dt><dd class="col-8">{{ pv.get_priority_level_display }}</dd>
+  <dt class="col-4 text-muted">Mission status</dt><dd class="col-8">{{ pv.get_mission_status_display }}</dd>
+  <dt class="col-4 text-muted">Traffic impact</dt><dd class="col-8">{{ pv.traffic_impact|default:'—' }}</dd>
+  <dt class="col-4 text-muted">Vehicle</dt><dd class="col-8"><a href="{% url 'vehicles:vehicle_detail' pv.vehicle.pk %}">{{ pv.vehicle.plate_number }} – {{ pv.vehicle.brand }} {{ pv.vehicle.model }}</a></dd>
+</dl></div></div>
+{% endblock %}

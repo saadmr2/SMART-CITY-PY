@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}EV Stations – SmartCity{% endblock %}
+{% block breadcrumb %}Parking › EV Stations{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0"><i class="bi bi-lightning-charge me-2 text-primary"></i>EV Charging Stations</h4>
+  {% if user.is_staff %}
+  <a href="{% url 'parking:ev_create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Add Station</a>
+  {% endif %}
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Lot</th><th>Station #</th><th>Status</th><th>Power (kW)</th><th>Connector</th>
+          {% if user.is_staff %}<th></th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+      {% for s in stations %}
+      <tr>
+        <td><a href="{% url 'parking:lot_detail' s.parking_lot.pk %}">{{ s.parking_lot.name }}</a></td>
+        <td><a href="{% url 'parking:ev_detail' s.pk %}">{{ s.station_number }}</a></td>
+        <td>
+          {% if s.status == 'available' %}<span class="badge bg-success">Available</span>
+          {% elif s.status == 'occupied' %}<span class="badge bg-warning text-dark">Occupied</span>
+          {% elif s.status == 'maintenance' %}<span class="badge bg-info text-dark">Maintenance</span>
+          {% else %}<span class="badge bg-danger">Fault</span>{% endif %}
+        </td>
+        <td>{{ s.power_kw }}</td>
+        <td class="text-muted small">{{ s.connector_type }}</td>
+        {% if user.is_staff %}
+        <td class="text-end">
+          <a href="{% url 'parking:ev_edit' s.pk %}" class="btn btn-sm btn-outline-secondary me-1"><i class="bi bi-pencil"></i></a>
+          <a href="{% url 'parking:ev_delete' s.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+        </td>
+        {% endif %}
+      </tr>
+      {% empty %}<tr><td colspan="{% if user.is_staff %}6{% else %}5{% endif %}" class="text-muted text-center py-4">No EV stations.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
